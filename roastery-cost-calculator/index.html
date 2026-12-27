@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoastCalc — حاسبة تكلفة وتسعير القهوة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">☕</div>
+        <div>
+          <h1 class="brand-title" data-i18n="appTitle">RoastCalc — حاسبة تكلفة وتسعير القهوة</h1>
+          <p class="brand-subtitle" data-i18n="appSubtitle">أداة مفتوحة المصدر لحساب تكلفة الكيس، نسبة الفقد، وهامش الربح للمحامص</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <select id="currencySelect" class="control-pill" aria-label="Currency">
+          <option value="SAR" data-symbol="ر.س">SAR (ر.س)</option>
+          <option value="AED" data-symbol="د.إ">AED (د.إ)</option>
+          <option value="KWD" data-symbol="د.ك">KWD (د.ك)</option>
+          <option value="USD" data-symbol="$">USD ($)</option>
+          <option value="EUR" data-symbol="€">EUR (€)</option>
+          <option value="GBP" data-symbol="£">GBP (£)</option>
+        </select>
+
+        <button id="langToggle" class="control-pill btn-ghost" type="button">EN</button>
+        <button id="themeToggle" class="control-pill btn-ghost" type="button" aria-label="Toggle theme">🌙</button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="main-grid">
+      <!-- Left / Start Column: Inputs -->
+      <section class="panel inputs-panel">
+        <!-- Product Details -->
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="secProduct">بيانات المحصول</h2>
+            <button id="resetBtn" class="text-btn" type="button" data-i18n="reset">إعادة ضبط</button>
+          </div>
+          <div class="form-grid">
+            <label class="field field-full">
+              <span data-i18n="productName">اسم المحصول / الخلطة</span>
+              <input id="productName" type="text" placeholder="مثال: إثيوبيا قوجي - مغسول" />
+            </label>
+
+            <label class="field">
+              <span data-i18n="greenCost">سعر البن الأخضر / كجم</span>
+              <div class="input-with-unit">
+                <input id="greenCost" type="number" min="0" step="0.5" value="48" />
+                <span class="unit currency-label">ر.س</span>
+              </div>
+            </label>
+
+            <label class="field">
+              <span data-i18n="batchSize">حجم الدفعة (كجم أخضر)</span>
+              <div class="input-with-unit">
+                <input id="batchSize" type="number" min="0.1" step="0.5" value="12" />
+                <span class="unit" data-i18n="unitKg">كجم</span>
+              </div>
+            </label>
+
+            <label class="field field-full">
+              <div class="label-row">
+                <span data-i18n="shrinkage">نسبة الفقد في التحميص</span>
+                <strong id="shrinkageDisplay" class="accent-text">15.0%</strong>
+              </div>
+              <div class="slider-row">
+                <input id="shrinkageRange" type="range" min="8" max="24" step="0.5" value="15" />
+                <input id="shrinkage" type="number" min="0" max="50" step="0.1" value="15" class="mini-num" />
+              </div>
+              <small class="hint" data-i18n="shrinkageHint">المعتاد في القهوة المختصة: 12%–15% (فاتح)، 15%–18% (متوسط)، 18%–22% (غامق)</small>
+            </label>
+          </div>
+        </div>
+
+        <!-- Bag & Packaging -->
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="secPackaging">وزن الكيس والتغليف</h2>
+          </div>
+
+          <div class="presets-row" role="group" aria-label="Bag weight presets">
+            <button type="button" class="preset-btn" data-weight="200">200g</button>
+            <button type="button" class="preset-btn active" data-weight="250">250g</button>
+            <button type="button" class="preset-btn" data-weight="500">500g</button>
+            <button type="button" class="preset-btn" data-weight="1000">1kg</button>
+          </div>
+
+          <div class="form-grid">
+            <label class="field">
+              <span data-i18n="bagWeight">وزن الكيس (جرام)</span>
+              <div class="input-with-unit">
+                <input id="bagWeight" type="number" min="10" step="10" value="250" />
+                <span class="unit" data-i18n="unitG">جم</span>
+              </div>
+            </label>
+
+            <label class="field">
+              <span data-i18n="bagCost">تكلفة الكيس</span>
+              <div class="input-with-unit">
+                <input id="bagCost" type="number" min="0" step="0.1" value="1.8" />
+                <span class="unit currency-label">ر.س</span>
+              </div>
+            </label>
+
+            <label class="field">
+              <span data-i18n="labelCost">تكلفة الملصق (الاستيكر)</span>
+              <div class="input-with-unit">
+                <input id="labelCost" type="number" min="0" step="0.1" value="0.7" />
+                <span class="unit currency-label">ر.س</span>
+              </div>
+            </label>
+
+            <label class="field">
+              <span data-i18n="otherPack">تغليف إضافي / كرتون</span>
+              <div class="input-with-unit">
+                <input id="otherPack" type="number" min="0" step="0.1" value="0.5" />
+                <span class="unit currency-label">ر.س</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Operating & Fees -->
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="secOps">التشغيل والرسوم</h2>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span data-i18n="batchOps">غاز + كهرباء + عمالة / للدفعة</span>
+              <div class="input-with-unit">
+                <input id="batchOps" type="number" min="0" step="1" value="35" />
+                <span class="unit currency-label">ر.س</span>
+              </div>
+            </label>
+
+            <label class="field">
+              <span data-i18n="shippingCost">مساهمة شحن / للكيس</span>
+              <div class="input-with-unit">
+                <input id="shippingCost" type="number" min="0" step="0.5" value="0" />
+                <span class="unit currency-label">ر.س</span>
+              </div>
+            </label>
+
+            <label class="field">
+              <span data-i18n="gatewayPct">عمولة الدفع الإلكتروني (%)</span>
+              <div class="input-with-unit">
+                <input id="gatewayPct" type="number" min="0" max="30" step="0.1" value="2.5" />
+                <span class="unit">%</span>
+              </div>
+            </label>
+
+            <label class="field">
+              <span data-i18n="gatewayFixed">رسوم ثابتة للعملية</span>
+              <div class="input-with-unit">
+                <input id="gatewayFixed" type="number" min="0" step="0.1" value="1" />
+                <span class="unit currency-label">ر.س</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Pricing Targets -->
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="secMargins">أهداف هامش الربح</h2>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span data-i18n="retailMarginLabel">هامش التجزئة المستهدف (%)</span>
+              <div class="input-with-unit">
+                <input id="retailMargin" type="number" min="0" max="90" step="1" value="55" />
+                <span class="unit">%</span>
+              </div>
+            </label>
+
+            <label class="field">
+              <span data-i18n="wholesaleMarginLabel">هامش الجملة / المقاهي (%)</span>
+              <div class="input-with-unit">
+                <input id="wholesaleMargin" type="number" min="0" max="90" step="1" value="32" />
+                <span class="unit">%</span>
+              </div>
+            </label>
+
+            <label class="field">
+              <span data-i18n="vatPct">ضريبة القيمة المضافة VAT (%)</span>
+              <div class="input-with-unit">
+                <input id="vatPct" type="number" min="0" max="30" step="1" value="15" />
+                <span class="unit">%</span>
+              </div>
+            </label>
+
+            <label class="field checkbox-field">
+              <input id="includeVat" type="checkbox" checked />
+              <span data-i18n="showVatPrice">عرض السعر شامل الضريبة</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right / End Column: Live Results -->
+      <section class="panel results-panel">
+        <!-- Hero KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-primary">
+            <span class="kpi-label" data-i18n="kpiBagCost">التكلفة الفعلية للكيس</span>
+            <strong class="kpi-value" id="kpiTotalCost">—</strong>
+            <span class="kpi-sub" id="kpiCostPerKgSub">—</span>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label" data-i18n="kpiRoastedCost">تكلفة الكيلو المحمص</span>
+            <strong class="kpi-value" id="kpiRoastedCost">—</strong>
+            <span class="kpi-sub" id="kpiYieldSub">—</span>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label" data-i18n="kpiBatchBags">عدد الأكياس من الدفعة</span>
+            <strong class="kpi-value" id="kpiBatchBags">—</strong>
+            <span class="kpi-sub" id="kpiBatchWeightSub">—</span>
+          </div>
+        </div>
+
+        <!-- Suggested Prices -->
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="secPricing">التسعير المقترح وصافي الربح</h2>
+            <span class="badge" id="vatBadge">VAT 15%</span>
+          </div>
+
+          <div class="tiers-grid">
+            <!-- Retail Tier -->
+            <div class="tier-card tier-retail">
+              <div class="tier-top">
+                <span class="tier-tag" data-i18n="tierRetail">تجزئة (أفراد)</span>
+                <span class="tier-margin-pill" id="retailMarginPill">55%</span>
+              </div>
+              <div class="tier-price">
+                <span id="retailPrice">—</span>
+                <small id="retailPriceVat">—</small>
+              </div>
+              <div class="tier-stats">
+                <div>
+                  <span data-i18n="profitPerBag">صافي الربح / كيس</span>
+                  <strong id="retailProfit">—</strong>
+                </div>
+                <div>
+                  <span data-i18n="gatewayFee">رسوم الدفع</span>
+                  <strong id="retailFee">—</strong>
+                </div>
+                <div>
+                  <span data-i18n="markup">نسبة الزيادة</span>
+                  <strong id="retailMarkup">—</strong>
+                </div>
+                <div>
+                  <span data-i18n="batchProfit">ربح الدفعة</span>
+                  <strong id="retailBatchProfit">—</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wholesale Tier -->
+            <div class="tier-card tier-wholesale">
+              <div class="tier-top">
+                <span class="tier-tag" data-i18n="tierWholesale">جملة (مقاهي)</span>
+                <span class="tier-margin-pill" id="wholesaleMarginPill">32%</span>
+              </div>
+              <div class="tier-price">
+                <span id="wholesalePrice">—</span>
+                <small id="wholesalePriceVat">—</small>
+              </div>
+              <div class="tier-stats">
+                <div>
+                  <span data-i18n="profitPerBag">صافي الربح / كيس</span>
+                  <strong id="wholesaleProfit">—</strong>
+                </div>
+                <div>
+                  <span data-i18n="gatewayFee">رسوم الدفع</span>
+                  <strong id="wholesaleFee">—</strong>
+                </div>
+                <div>
+                  <span data-i18n="markup">نسبة الزيادة</span>
+                  <strong id="wholesaleMarkup">—</strong>
+                </div>
+                <div>
+                  <span data-i18n="batchProfit">ربح الدفعة</span>
+                  <strong id="wholesaleBatchProfit">—</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cost Breakdown Bar -->
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="secBreakdown">تفصيل تكلفة الكيس الواحد</h2>
+          </div>
+
+          <div class="stacked-bar" id="breakdownBar" aria-label="Cost breakdown bar"></div>
+
+          <ul class="breakdown-list" id="breakdownList"></ul>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions-bar">
+          <button id="saveProductBtn" class="btn btn-primary" type="button" data-i18n="saveProduct">
+            + حفظ المحصول للمقارنة
+          </button>
+          <button id="copySummaryBtn" class="btn btn-secondary" type="button" data-i18n="copySummary">
+            نسخ الملخص
+          </button>
+          <button id="printBtn" class="btn btn-secondary" type="button" data-i18n="printReport">
+            طباعة / PDF
+          </button>
+        </div>
+
+        <!-- Saved Products Table -->
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="secSaved">المحاصيل المحفوظة</h2>
+            <div class="header-inline-actions">
+              <button id="loadSamplesBtn" class="text-btn" type="button" data-i18n="loadSamples">إضافة أمثلة</button>
+              <button id="exportCsvBtn" class="text-btn" type="button" data-i18n="exportCsv">تصدير CSV</button>
+              <button id="clearSavedBtn" class="text-btn danger-text" type="button" data-i18n="clearAll">مسح الكل</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colProduct">المحصول</th>
+                  <th data-i18n="colWeight">الوزن</th>
+                  <th data-i18n="colCost">التكلفة</th>
+                  <th data-i18n="colRetail">التجزئة</th>
+                  <th data-i18n="colWholesale">الجملة</th>
+                  <th data-i18n="colBatchProfit">ربح الدفعة</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="savedTableBody"></tbody>
+            </table>
+          </div>
+          <p id="emptySavedMsg" class="empty-msg" data-i18n="emptySaved">
+            لا توجد محاصيل محفوظة بعد. اضغط "حفظ المحصول للمقارنة" لبناء قائمة تسعير المحمصة.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        <span data-i18n="footerNote">RoastCalc — مشروع مفتوح المصدر (MIT License)</span>
+        •
+        <span id="toastStatus" class="toast-inline" aria-live="polite"></span>
+      </p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
